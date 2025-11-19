@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bee Hitting Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./Bee.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      cursor: none;
+    }
+
+    .cursor {
+      height: 50px;
+      position: fixed;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      height: 100vh;
+      background-image: url("./forest-7459553_960_720.jpg");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bee img {
+      position: absolute;
+    }
+
+    nav {
+      width: 100%;
+      height: 10%;
+      padding: 0 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    p {
+      font-family: "Dancing Script", serif;
+      font-size: 1.6rem;
+    }
+
+    .bee {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .hit {
+      position: absolute;
+      display: none;
+      height: 50px;
+      width: 50px;
+    }
+
+    .box-start {
+      width: 250px;
+      height: 200px;
+      background-color: rgba(202, 201, 201, 0.51);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      gap: 20px;
+      border-radius: 8px;
+      position: absolute;
+      top: 50px;
+      transform: translateY(50%);
+    }
+
+    .btn {
+      width: 40%;
+      height: 30%;
+      border-radius: 10px;
+      background-color: black;
+      color: white;
+      font-size: 1.7rem;
+      border: 2px solid white;
+    }
+
+    #Game_Over {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <img src="./gun-target.png" alt="Target Cursor" class="cursor" id="cursor">
+
+  <div class="container">
+    <nav>
+      <p>Highest Score: <span id="highest-score"></span></p>
+      <p>Time Left: <span id="time-left"></span></p>
+      <p>Hit: <span id="hit-count"></span></p>
+    </nav>
+
+    <div class="bee" id="bee-Show">
+      <img src="./bee.png" alt="Bee" style="height: 100px; width: 70px; display: none;" id="bee" class="img">
+      <img src="./blood.png" alt="Blood" class="hit" id="blood">
+    </div>
+
+    <div class="box-start" id="start_Game">
+      <h1>!Start Game!</h1>
+      <p>Your Score: <span id="Your_score1"></span></p>
+      <button class="btn" id="btn-Start">Start</button>
+    </div>
+
+    <div class="box-start" id="Game_Over">
+      <h1>!Game Over!</h1>
+      <p>Your Score: <span id="Your_score2"></span></p>
+      <button class="btn" id="btn-reset">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    const cursor = document.getElementById("cursor");
+    let highestScore = document.getElementById("highest-score");
+    const timeLeft = document.getElementById("time-left");
+    const hitCount = document.getElementById("hit-count");
+    const beeShow = document.getElementById("bee-Show");
+    const bee = document.getElementById("bee");
+    const blood = document.getElementById("blood");
+    const startGame = document.getElementById("start_Game");
+    const gameOver = document.getElementById("Game_Over");
+    const YourScore2 = document.getElementById("Your_score2");
+    const btnReset = document.getElementById("btn-reset");
+    const btnStart = document.getElementById("btn-Start");
+
+    let highsco = localStorage.getItem("highscore") || 0;
+    let time = 30;
+    let hit = 0;
+    let id;
+
+    highestScore.textContent = highsco;
+    timeLeft.textContent = time;
+    hitCount.textContent = hit;
+
+    function startGameFunction() {
+      startGame.style.display = "none";
+      gameOver.style.display = "none";
+      bee.style.display = "block";
+      time =30;
+      hit = 0;
+      hitCount.textContent = hit;
+      timeLeft.textContent = time;
+
+      id = setInterval(() => {
+        let containerHeight = beeShow.offsetHeight;
+        let containerWidth = beeShow.offsetWidth;
+        let x = Math.random() * (containerWidth - bee.offsetWidth);
+        let y = Math.random() * (containerHeight - bee.offsetHeight);
+        blood.style.display = "none";
+        bee.style.top = `${y}px`;
+        bee.style.left = `${x}px`;
+
+        if (time <= 0) {
+          if (highsco < hit) {
+            highsco = hit;
+            localStorage.setItem("highscore", highsco);
+            highestScore.textContent = highsco;
+          }
+          clearInterval(id);
+          bee.style.display = "none";
+          gameOver.style.display = "flex";
+          YourScore2.textContent = hit;
+        } else {
+          time--;
+          timeLeft.textContent = time;
+        }
+      }, 1200);
+    }
+
+    btnStart.addEventListener("click", startGameFunction);
+    btnReset.addEventListener("click", startGameFunction);
+
+    bee.addEventListener("click", () => {
+      hit++;
+      hitCount.textContent = hit;
+      blood.style.display = "block";
+      blood.style.top = `${bee.offsetTop}px`;
+      blood.style.left = `${bee.offsetLeft}px`; 
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      cursor.style.left = `${e.pageX}px`;
+      cursor.style.top = `${e.pageY}px`;
+    });
+  </script>
+</body>
+
+</html>
